@@ -20,7 +20,7 @@ from hailo_apps.hailo_app_python.apps.detection.detection_pipeline import (
 # -----------------------------------------------------------------------------------------------
 # Inheritance from the app_callback_class
 
-IMAGES_FOLDER = os.path.expanduser("~/Desktop/AirSimImages/")
+IMAGES_FOLDER = os.path.expanduser("/home/lyton/Documents/GitRepos/airsim-drone/pics")
 OUTPUT_FILE = os.path.join(IMAGES_FOLDER, "output.txt")
 
 

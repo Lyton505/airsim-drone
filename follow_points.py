@@ -21,7 +21,7 @@ client.hoverAsync().join()
 time.sleep(2)
 
 # === Image output directory ===
-base_dir = os.path.expanduser("~/Desktop/AirSimImages/")
+base_dir = os.path.expanduser("/home/lyton/Documents/GitRepos/airsim-drone/pics")
 date_str = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 image_dir = os.path.join(base_dir, date_str)
 os.makedirs(image_dir, exist_ok=True)

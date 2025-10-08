@@ -6,6 +6,7 @@ import time
 import cv2
 import numpy as np
 import datetime
+import base64
 
 
 class MultipleDroneController:
@@ -14,7 +15,9 @@ class MultipleDroneController:
         self.client.confirmConnection()
         self.droneNames = names
 
-        self.path = os.path.expanduser("~/Desktop/AirSimImages/")
+        self.path = os.path.expanduser(
+            "/home/lyton/Documents/GitRepos/airsim-drone/pics"
+        )
         date = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + "/"
         self.path = os.path.join(self.path, date)
 
@@ -57,11 +60,10 @@ class MultipleDroneController:
         self.client.enableApiControl(False, name)
 
     def resetAll(self):
-        futures = []
+        print("Resetting world...")
+        self.client.reset()
         for name in self.droneNames:
-            futures.append(self.client.reset(vehicle_name=name))
             self.client.enableApiControl(False, name)
-        self.waitOnAllTasks(futures)
 
     def reset(self, name):
         print("Resetting drone...")
@@ -73,8 +75,9 @@ class MultipleDroneController:
         image_type=airsim.ImageType.Scene,
         camera_name="0",
         vehicle_name="",
-        save_dir="images",
+        save_dir="/home/lyton/Documents/GitRepos/airsim-drone/pics",
         image_name=None,
+        **kwargs,
     ):
         """
         Captures an image from the drone's camera and saves it to the specified directory.
@@ -88,12 +91,17 @@ class MultipleDroneController:
             image_name (str): Custom filename; if None, uses timestamp.
         """
 
-        # save_dir = "\Users\renta\OneDrive\Documents\Images"
+        # Determine save directory (prefer provided save_dir, fallback to controller path)
+        if save_dir is None:
+            print("No save directory provided, using default path.")
+            save_dir = self.path
+
         # Create the directory if it doesn't exist
-        os.makedirs(self.path, exist_ok=True)
+        os.makedirs(save_dir, exist_ok=True)
 
         # Capture image
-
+        # Ensure camera_name is a string and use 3-arg form for broad compatibility
+        camera_name = str(camera_name)
         response = self.client.simGetImage(
             camera_name, image_type, vehicle_name=vehicle_name
         )
@@ -148,7 +156,7 @@ class MultipleDroneController:
         for i in range(distance):
             self.client.moveToPositionAsync(x + i, y, z, 2, vehicle_name=name).join()
             self.captureImage(
-                camera_name="BottomCamera",
+                camera_name="0",
                 save_dir=path,
                 image_name=f"{name} forward_{i}.png",
             )
@@ -180,7 +188,7 @@ class MultipleDroneController:
         for i in range(distance):
             self.client.moveToPositionAsync(x, y, z - i, 2, vehicle_name=name).join()
             self.captureImage(
-                camera_name="BottomCamera",
+                camera_name="0",
                 save_dir=path,
                 image_name=f"{name} up_{i}.png",
             )
